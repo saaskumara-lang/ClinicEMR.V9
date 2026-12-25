@@ -363,6 +363,7 @@
         <div class="form-group">
             <input type="text" id="archiveSearch" placeholder="Search name or phone number..." oninput="searchPatientArchive()">
         </div>
+        <button type="button" class="btn btn-primary" onclick="exportAllPatientData()" style="width: 100%; margin-bottom: 12px;">⬇️ Export All Patient Data</button>
         <div class="history-feed" id="archiveFeed"></div>
 
         <div class="section-title" style="color: var(--sidebar-accent);">🧮 Financial Monitor</div>
@@ -1185,6 +1186,31 @@
         Array.from(document.getElementsByClassName('history-card')).forEach(c => {
             c.style.display = c.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
         });
+    }
+
+    function exportAllPatientData() {
+        const storedPatients = JSON.parse(localStorage.getItem('mmc_emr_patients')) || [];
+        const patients = Array.isArray(storedPatients) ? storedPatients : [];
+
+        if (patients.length === 0) {
+            alert('No patient records are available to export.');
+            return;
+        }
+
+        const exportData = {
+            exportedAt: new Date().toISOString(),
+            patientCount: patients.length,
+            patients: patients
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8' });
+        const downloadUrl = URL.createObjectURL(blob);
+        const downloadLink = document.createElement('a');
+        downloadLink.href = downloadUrl;
+        downloadLink.download = `ClinicEMR_All_Patient_Data_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
     }
 
     function downloadCorrespondenceTextFile() {
