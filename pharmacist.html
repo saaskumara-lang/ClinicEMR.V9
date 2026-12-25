@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ClinicEMR - Pharmacy Monitor Desk</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 30px; background-color: #0f172a; color: #f8fafc; }
+        .queue-container { max-width: 800px; margin: 0 auto; }
+        h1 { border-bottom: 2px solid #38bdf8; padding-bottom: 10px; margin-bottom: 20px; display:flex; justify-content:space-between; }
+        .rx-card { background: #1e293b; border-radius: 8px; padding: 25px; border: 1px solid #334155; margin-bottom: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); }
+        .meta { display: flex; justify-content: space-between; font-size: 14px; color: #38bdf8; margin-bottom: 15px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+        .med-row { padding: 10px 0; border-bottom: 1px dashed #334155; font-size: 16px; }
+        .btn-dispense { background: #10b981; color: white; border: none; padding: 12px 20px; font-weight: bold; border-radius: 6px; cursor: pointer; float: right; margin-top: 15px; }
+        .no-data { text-align: center; color: #64748b; padding: 5px; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="queue-container">
+        <h1>💊 Dispensing Queue Monitor <span style="font-size:14px; background:#334155; padding:4px 10px; border-radius:10px;" id="status">Listening...</span></h1>
+        <div id="queue-feed"><div class="no-data">Waiting for Doctor to issue prescriptions...</div></div>
+    </div>
+    <script>
+        function checkQueue() {
+            const rawData = localStorage.getItem('pharmacy_queue');
+            const feed = document.getElementById('queue-feed');
+            if (rawData) {
+                const rx = JSON.parse(rawData);
+                let medsHtml = rx.medications.map((m, i) => `<div class="med-row"><b>${i+1}. ${m.name}</b> — <span style="color:#94a3b8;">${m.dose}</span></div>`).join('');
+                feed.innerHTML = `
+                    <div class="rx-card">
+                        <div class="meta">
+                            <div>👤 <b>Patient:</b> ${rx.patientName} (${rx.ageSex})</div>
+                            <div>🕒 <b>Sent At:</b> ${rx.timestamp}</div>
+                        </div>
+                        <div>${medsHtml}</div>
+                        <button class="btn-dispense" onclick="clearQueue()">✔️ Dispense & Clear</button>
+                        <div style="clear:both;"></div>
+                    </div>`;
+                document.getElementById('status').innerText = "NEW PRESCRIPTION RECEIVED";
+                document.getElementById('status').style.background = "#b91c1c";
+            } else {
+                feed.innerHTML = `<div class="no-data">🔄 No active prescriptions in queue. Standing by...</div>`;
+                document.getElementById('status').innerText = "Listening";
+                document.getElementById('status').style.background = "#334155";
+            }
+        }
+        function clearQueue() {
+            localStorage.removeItem('pharmacy_queue');
+            checkQueue();
+        }
+        setInterval(checkQueue, 2000); // Live poll updates from external drive files every 2 seconds
+        checkQueue();
+    </script>
+</body>
+</html>

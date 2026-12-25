@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClinicEMR Deluxe Command Suite - Makandana Medical Center</title>
+    <style>
+        :root {
+            --medical-navy: #0f172a;
+            --brand-primary: #2563eb;
+            --brand-accent: #0ea5e9;
+            --danger-crimson: #e11d48;
+            --success-emerald: #10b981;
+            --warning-amber: #f59e0b;
+            --purple-royal: #6d28d9;
+            --pharmacist-teal: #0d9488;
+            --surface-card: #ffffff;
+            --surface-bg: #f8fafc;
+            --border-slate: #cbd5e1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --revenue-light-green: #f0fdf4;
+            --revenue-border-green: #bbf7d0;
+            
+            /* Professional Sky Blue Sidebar Theme */
+            --sidebar-bg: #e0f2fe;         
+            --sidebar-card: #ffffff;       
+            --sidebar-text: #0f172a;       
+            --sidebar-accent: #0284c7;     
+            --sidebar-border: #bae6fd;     
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: #f1f5f9; 
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 16px; 
+            line-height: 1.5;
+        }
+
+        .dashboard-layout { 
+            max-width: 1650px; 
+            margin: 0 auto; 
+            display: grid; 
+            grid-template-columns: 330px 1fr; 
+            gap: 20px; 
+        }
+
+        .sidebar { 
+            background: var(--sidebar-bg); 
+            padding: 20px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05); 
+            border: 1px solid var(--sidebar-border);
+            height: fit-content;
+            color: var(--sidebar-text);
+        }
+
+        .main-desk { 
+            background: var(--surface-card); 
+            padding: 24px; 
+            border-radius: 16px; 
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.05); 
+            border: 1px solid var(--border-slate);
+        }
+
+        .clinic-header { 
+            text-align: center; 
+            border-bottom: 4px double var(--brand-primary); 
+            padding-bottom: 12px; 
+            margin-bottom: 20px; 
+        }
+        .clinic-header h1 { 
+            margin: 0; 
+            font-size: 26px; 
+            color: var(--medical-navy); 
+            font-weight: 800;
+        }
+        .clinic-header p { 
+            margin: 4px 0 0 0; 
+            font-size: 12px; 
+            color: var(--brand-accent); 
+            font-weight: 700; 
+            text-transform: uppercase;
+        }
+
+        .brand-logo-container {
+            background: var(--sidebar-card);
+            border-radius: 14px;
+            padding: 12px;
+            border: 1px solid var(--sidebar-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            margin-bottom: 20px;
+        }
+        .brand-logo-graphic {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid var(--sidebar-accent);
+        }
+        .brand-logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .brand-logo-text .app-name {
+            font-size: 18px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+        .brand-logo-text .app-tag {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--sidebar-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .tab-navigation {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #e2e8f0;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 16px;
+            background: #ffffff;
+            border: 1px solid var(--border-slate);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { background: #f8fafc; color: var(--text-main); }
+        .tab-btn.tab-inhouse.active { background: var(--success-emerald); color: white; border-color: var(--success-emerald); }
+        .tab-btn.tab-outside.active { background: var(--warning-amber); color: white; border-color: var(--warning-amber); }
+        .tab-btn.tab-cert.active { background: #8b5cf6; color: white; border-color: #8b5cf6; }
+        .tab-btn.tab-pdf.active { background: #64748b; color: white; border-color: #64748b; }
+        .tab-btn.tab-pharm.active { background: var(--pharmacist-teal); color: white; border-color: var(--pharmacist-teal); }
+
+        .work-workspace { display: none; }
+        .work-workspace.active { display: block; }
+
+        .section-title {
+            font-size: 12px;
+            color: var(--sidebar-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--sidebar-border);
+            padding-bottom: 6px;
+            margin: 20px 0 12px 0;
+            font-weight: 900;
+        }
+        .main-desk .section-title {
+            color: var(--brand-primary);
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 4px; font-weight: 700; font-size: 11px; color: #334155; }
+        .main-desk label { color: #475569; }
+        
+        input, select, textarea { 
+            width: 100%; padding: 8px 12px; border: 2px solid var(--sidebar-border); border-radius: 8px; 
+            box-sizing: border-box; font-size: 13px; color: #0f172a; background: var(--sidebar-card);
+        }
+        .main-desk input, .main-desk select, .main-desk textarea {
+            border: 2px solid #e2e8f0; color: var(--text-main); background: #fff;
+        }
+        textarea { resize: vertical; height: 85px; font-family: inherit; }
+
+        .allergy-danger-zone { 
+            border: 2px solid var(--danger-crimson); background: #fff5f5; padding: 12px; border-radius: 12px; margin: 16px 0; 
+        }
+        .allergy-danger-zone label { color: var(--danger-crimson); font-weight: 800; display: flex; align-items: center; }
+        .allergy-danger-zone label::before { content: "🚨 TOXICITY / ALLERGY RED FLAG: "; margin-right: 6px; }
+        .allergy-danger-zone input { border-color: #fecaca; font-weight: 700; color: var(--danger-crimson); background: #fff; }
+
+        .history-timeline-container {
+            background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: none;
+        }
+        .history-dropdown-trigger {
+            background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; width: 100%; padding: 8px 12px;
+            text-align: left; font-weight: 800; font-size: 12px; border-radius: 8px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; text-transform: uppercase;
+        }
+        .history-dropdown-trigger::after { content: "▼"; font-size: 10px; }
+        .history-dropdown-trigger.active::after { content: "▲"; }
+        .history-dropdown-content { display: none; margin-top: 10px; }
+
+        /* Investigation Split Panel Styles */
+        .investigation-panel {
+            background: #f0fdf4; border: 1.5px solid #bbf7d0; padding: 14px; border-radius: 12px; margin-top: 14px; margin-bottom: 14px;
+        }
+        .invest-split-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+        }
+        .investigation-status-row {
+            display: flex; gap: 6px; margin-top: 6px;
+        }
+        .invest-status-btn {
+            flex: 1; padding: 6px; border: 2px solid #cbd5e1; background: #fff; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+        }
+        .invest-status-btn.wnl.selected { background: #dcfce7; border-color: #10b981; color: #15803d; }
+        .invest-status-btn.nwnl.selected { background: #fee2e2; border-color: #e11d48; color: #b91c1c; }
+        
+        .badge-invest {
+            display: inline-block; padding: 2px 6px; font-size: 10px; font-weight: 800; border-radius: 4px; text-transform: uppercase; margin-top: 4px; margin-right: 4px;
+        }
+        .badge-invest.ordered { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+        .badge-invest.wnl { background: #dcfce7; color: #15803d; border: 1px solid #10b981; }
+        .badge-invest.nwnl { background: #fee2e2; color: #b91c1c; border: 1px solid #e11d48; }
+
+        .inline-search-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid var(--border-slate); margin-bottom: 14px; align-items: end;
+            position: relative;
+        }
+        .search-results-box {
+            background: #ffffff; border: 2px solid var(--brand-primary); border-top: none;
+            border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;
+            max-height: 180px; overflow-y: auto; display: none; position: absolute;
+            left: 0; right: 0; top: 100%; z-index: 999; box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        .search-drug-row {
+            padding: 8px 12px; cursor: pointer; font-size: 12px; border-bottom: 1px solid #f1f5f9; font-weight: 600; text-align: left; color: var(--text-main);
+        }
+        .search-drug-row:hover, .search-drug-row.selected { background: #eff6ff; color: var(--brand-primary); }
+
+        .collapsible-trigger.revenue-trigger {
+            background: var(--sidebar-card); border: 2px solid #0284c7; color: #0284c7;
+            padding: 10px; width: 100%; text-align: left; font-weight: 700; font-size: 12px;
+            border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+        }
+        .collapsible-trigger.revenue-trigger::after { content: "▼"; font-size: 9px; }
+        .collapsible-trigger.revenue-trigger.active::after { content: "▲"; }
+        
+        .collapsible-content.revenue-content { 
+            display: none; margin-top: 8px; background: var(--sidebar-card); 
+            border: 1px solid var(--sidebar-border); padding: 12px; border-radius: 10px; 
+        }
+
+        .finance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .finance-card { 
+            background: var(--sidebar-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--sidebar-border);
+            border-top: 4px solid #0d9488; text-align: center;
+        }
+        .finance-card.monthly { border-top-color: var(--brand-accent); }
+        .finance-card .title { font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+        .finance-card .value { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 6px; font-family: monospace; }
+
+        .history-feed { max-height: 180px; overflow-y: auto; border: 1px solid var(--sidebar-border); border-radius: 8px; background: var(--sidebar-card); margin-bottom: 15px;}
+        .history-card { 
+            padding: 8px 12px; border-bottom: 1px solid var(--sidebar-bg); cursor: pointer; text-align: left;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .history-card:hover { background: var(--sidebar-bg); }
+        .history-card .h-name { font-weight: 700; color: var(--sidebar-accent); font-size: 12px; }
+        .history-delete-btn {
+            background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+            padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; cursor: pointer;
+        }
+        .history-delete-btn:hover { background: var(--danger-crimson); color: white; }
+
+        .pharmacy-queue-section {
+            display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 10px;
+        }
+        .pharmacy-terminal-card {
+            background: #f0fdfa; border: 2px solid #99f6e4; padding: 16px; border-radius: 12px; border-left: 8px solid var(--pharmacist-teal); margin-bottom: 12px;
+        }
+        .pharmacy-terminal-card.delivered {
+            background: #f8fafc; border: 2px solid #e2e8f0; border-left: 8px solid #64748b; opacity: 0.85;
+        }
+        .pharm-patient-banner { font-size: 16px; font-weight: 800; color: var(--medical-navy); display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .pharm-timestamp { font-size: 11px; color: var(--text-muted); font-weight: normal; }
+        .pharm-rx-display { background: #ffffff; padding: 12px; border-radius: 8px; border: 1px dashed var(--border-slate); font-family: monospace; font-size: 15px; white-space: pre-wrap; color: #0f172a; line-height: 1.5; }
+
+        .print-patient-meta-table { display: none; width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 13px; }
+        .print-patient-meta-table td { padding: 6px 0; border-bottom: 1px solid #cbd5e1; }
+
+        .certificate-body-layout { font-size: 14px; line-height: 2; color: var(--text-main); background: #fff; padding: 16px; border-radius: 8px; border: 1px solid var(--border-slate); }
+        .cert-fill-line { font-weight: 700; color: #000; border-bottom: 1px dotted #000; padding: 0 4px; }
+
+        .doctor-signature-block { display: none; margin-top: 40px; padding-top: 10px; border-top: 1px dashed #cbd5e1; width: 240px; line-height: 1.4; }
+        .dr-name { font-size: 13px; font-weight: 700; color: #000; margin: 0; }
+        .dr-credentials { font-size: 11px; color: #475569; margin: 2px 0 0 0; font-weight: 500; }
+
+        .btn-panel { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--brand-primary); color: white; box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+        .btn-success { background: var(--success-emerald); color: white; box-shadow: 0 4px 12px rgba(16,185,129,0.2); }
+        .btn-warning { background: var(--warning-amber); color: white; box-shadow: 0 4px 12px rgba(245,158,11,0.2); }
+        .btn-danger { background: var(--danger-crimson); color: white; }
+        .btn-teal { background: var(--pharmacist-teal); color: white; }
+
+        .pdf-viewer-window { border: 2px dashed var(--border-slate); border-radius: 12px; padding: 30px; text-align: center; background: #f8fafc; margin-top: 15px; }
+        .preview-iframe { width: 100%; height: 450px; border: 1px solid var(--border-slate); border-radius: 8px; margin-top: 15px; display: none; }
+
+        @media print {
+            @page { size: A5 portrait; margin: 10mm 10mm 10mm 10mm !important; }
+            html, body { 
+                background: white !important; color: black !important; padding: 0 !important; margin: 0 !important;
+                width: 148mm !important; height: 210mm !important; overflow: hidden !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .no-print, .tab-navigation, .btn-panel, .sidebar, #registrationFormContainer, .investigation-panel { 
+                display: none !important; height: 0 !important; width: 0 !important; margin: 0 !important; padding: 0 !important; border: none !important; 
+            }
+            .dashboard-layout { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .main-desk { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; background: transparent !important; }
+            .clinic-header { margin-bottom: 20px; padding-bottom: 8px; }
+            .clinic-header h1 { font-size: 24px !important; }
+            .print-patient-meta-table { display: table !important; width: 100% !important; margin-bottom: 20px; }
+            .work-workspace { display: none !important; }
+            .work-workspace.active { 
+                display: block !important; width: 100% !important; max-height: 120mm !important; 
+                overflow: hidden !important; page-break-inside: avoid !important; page-break-after: avoid !important;
+            }
+            .section-title { margin: 15px 0 10px 0 !important; padding-bottom: 4px !important; font-size: 12px !important; }
+            textarea { border: none !important; padding: 0 !important; font-size: 14px !important; line-height: 1.5 !important; background: transparent !important; height: auto !important; }
+            .certificate-body-layout { border: none !important; padding: 0 !important; font-size: 15px !important; line-height: 2.2 !important; }
+            .hide-header-on-print { display: none !important; }
+            .doctor-signature-block { display: block !important; margin-top: 50px !important; page-break-inside: avoid !important; page-break-after: avoid !important; }
+        }
+    </style>
+    
+    <script src="drugs.js"></script>
+</head>
+<body>
+
+<div class="dashboard-layout">
+    
+    <div class="sidebar no-print" id="sidebarSection">
+        
+        <div class="brand-logo-container">
+            <div class="brand-logo-graphic">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 28px; height: 28px;">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#0284c7" fill="#ffffff" opacity="0.95"/>
+                    <path d="M8.5 12h7M12 8.5v7" stroke="#10b981" stroke-width="3"/>
+                </svg>
+            </div>
+            <div class="brand-logo-text">
+                <span class="app-name">ClinicEMR</span>
+                <span class="app-tag">Clinical Suite v3.7</span>
+            </div>
+        </div>
+
+        <div class="section-title" style="margin-top:0;">🔍 Patient Registry Lookup</div>
+        <div class="form-group">
+            <input type="text" id="archiveSearch" placeholder="Search name or phone number..." oninput="searchPatientArchive()">
+        </div>
+        <div class="history-feed" id="archiveFeed"></div>
+
+        <div class="section-title" style="color: var(--sidebar-accent);">🧮 Financial Monitor</div>
+        <button class="collapsible-trigger revenue-trigger" onclick="toggleRevenueDrawer(this)">View Financial Balances</button>
+        <div class="collapsible-content revenue-content" id="revenueDrawerBlock" style="display: block;">
+            <div class="form-group">
+                <label>Consultation Fee (LKR):</label>
+                <input type="number" id="feeInput" value="0" min="0" step="50">
+            </div>
+            <div class="finance-grid">
+                <div class="finance-card">
+                    <div class="title">Daily Total</div>
+                    <div class="value" id="dailyTotalDisplay">LKR 0.00</div>
+                </div>
+                <div class="finance-card monthly">
+                    <div class="title">Monthly Total</div>
+                    <div class="value" id="monthlyTotalDisplay">LKR 0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">📄 Page Setup</div>
+        <div style="background: var(--sidebar-card); padding:12px; border-radius:8px; border:1px dashed var(--sidebar-border); font-size:12px;">
+            <label style="cursor:pointer; font-weight:normal; margin:0; display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" id="toggleLetterheadVisibility" style="width:auto;"> <strong>Hide Letterhead Header</strong>
+            </label>
+        </div>
+    </div>
+
+    <div class="main-desk" id="mainDeskWorkspace">
+        
+        <div id="emrClinicHeader" class="clinic-header">
+            <h1>Makandana Medical Center</h1>
+            <p>19/1/C Moreeda Rd, Makandana, Piliyandala</p>
+        </div>
+
+        <div class="no-print" id="registrationFormContainer">
+            <div class="section-title" style="margin-top:0; color:var(--medical-navy); border-color:var(--brand-primary);">📋 Master Patient Registration Form</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+                <div class="form-group">
+                    <label>Patient Full Name:</label>
+                    <input type="text" id="fieldPatientName" placeholder="Enter patient's full name" oninput="syncLiveOutputs()">
+                </div>
+                <div class="form-group">
+                    <label>Contact Number:</label>
+                    <input type="text" id="fieldPatientContact" placeholder="Enter phone number" oninput="syncLiveOutputs()">
+                </div>
+            </div>
+
+            <div class="allergy-danger-zone">
+                <label for="fieldPatientAllergies">Known Drug Allergies & Sensitivities</label>
+                <input type="text" id="fieldPatientAllergies" placeholder="List all allergens or clearly state 'None'" oninput="syncLiveOutputs()">
+            </div>
+
+            <div class="form-group">
+                <label>Chronic Diseases / Co-morbidities On Treatment:</label>
+                <textarea id="fieldPatientChronic" placeholder="e.g., Diabetes Mellitus (DM), Hypertension (HTN)" oninput="syncLiveOutputs()"></textarea>
+            </div>
+
+            <div class="history-timeline-container" id="pastEncounterTimeline">
+                <button type="button" class="history-dropdown-trigger" id="historyCollapseBtn" onclick="toggleHistoryDropdown()">📜 View Medication & Lab History (Last 2 Visits)</button>
+                <div class="history-dropdown-content" id="historyDropdownContent">
+                    <div id="timelineCardInsertTarget"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Clinical Examination & Presentation Notes (Current Visit):</label>
+                <textarea id="fieldClinicalNotes" placeholder="Symptom profiles, physical vitals, diagnostics for today..." oninput="syncLiveOutputs()"></textarea>
+            </div>
+
+            <div class="investigation-panel">
+                <label style="color:#15803d; font-weight:800; font-size:12px; display:block; margin-bottom:6px;">🔬 Laboratory & Diagnostic Investigation Tracker:</label>
+                <div class="invest-split-grid">
+                    <div>
+                        <label style="font-weight:700; color:#b45309;">1. Investigations Ordered TODAY:</label>
+                        <input type="text" id="fieldOrderedToday" placeholder="e.g., FBS, PPBS, Lipid Profile, FBC">
+                    </div>
+                    <div>
+                        <label style="font-weight:700; color:#1e40af;">2. Past Results Reviewed TODAY:</label>
+                        <input type="text" id="fieldReviewedToday" placeholder="e.g., Lipid Profile: Cholesterol 240 mg/dL" style="margin-bottom:4px;">
+                        <div class="investigation-status-row">
+                            <button type="button" id="btnInvestWnl" class="invest-status-btn wnl" onclick="setReviewedStatus('wnl')">🟢 Within Normal Limits (WNL)</button>
+                            <button type="button" id="btnInvestNwnl" class="invest-status-btn nwnl" onclick="setReviewedStatus('nwnl')">🔴 Not Within Normal Limits (NWNL)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <table class="print-patient-meta-table" id="printPatientBar">
+            <tr>
+                <td style="width: 60%;"><strong>Patient Name:</strong> <span id="lblPrintName">......................................................</span></td>
+                <td style="width: 40%; text-align: right;"><strong>Date:</strong> <span id="lblPrintDate">../../....</span></td>
+            </tr>
+            <tr>
+                <td><strong>Contact No:</strong> <span id="lblPrintContact">......................................................</span></td>
+                <td style="text-align: right; color: var(--danger-crimson); font-weight: bold;"><span id="lblPrintAllergies"></span></td>
+            </tr>
+            <tr id="printChronicRow">
+                <td colspan="2" style="padding-top:8px;"><strong>Chronic Records:</strong> <span id="lblPrintChronic">None Declared</span></td>
+            </tr>
+        </table>
+
+        <div class="tab-navigation no-print">
+            <button class="btn tab-btn tab-inhouse active" onclick="switchDeskTab('inHouseRxTab', this)">🏥 In-House Pharmacy Rx</button>
+            <button class="btn tab-btn tab-outside" onclick="switchDeskTab('outsideRxTab', this)">📋 Outside Prescription Station</button>
+            <button class="btn tab-btn tab-cert" onclick="switchDeskTab('medCertTab', this)">📄 Medical Fitness Certificate</button>
+            <button class="btn tab-btn tab-pdf" onclick="switchDeskTab('customPdfTab', this)">🖼️ Custom Graphic PDF Tab</button>
+            <button class="btn tab-btn tab-pharm" onclick="switchDeskTab('pharmacistDeskTab', this)">💊 Pharmacist Workspace</button>
+        </div>
+
+        <div id="inHouseRxTab" class="work-workspace active">
+            <div class="no-print inline-search-grid">
+                <div style="position: relative;">
+                    <label style="color:var(--success-emerald); font-weight:800;">⚡ Smart Formulary Typing Desk:</label>
+                    <input type="text" id="inHouseSearchInput" placeholder="Type letters of the drug here..." oninput="liveFilterFormulary(this, 'inHouse')" onkeydown="handleDrugSearchKeys(event, 'inHouse')">
+                    <div class="search-results-box" id="inHouseDropdownResults"></div>
+                </div>
+                <div>
+                    <label>Duration / Period:</label>
+                    <input type="text" id="inHouseDurationInput" placeholder="e.g., 5 days" value="5 days">
+                </div>
+                <div>
+                    <label>Fallback Selector:</label>
+                    <select id="inHouseFormularySelector" onchange="appendDrugFromSelector('inHouse', this)">
+                        <option value="">-- Choose Stock --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="section-title" style="color: var(--success-emerald);">Treatment Plan & In-House Dispensing</div>
+            <textarea id="inHouseRxBox" style="height:280px; width:100%; font-size:15px; font-family:monospace;" placeholder="Internal pharmacy treatment lines..."></textarea>
+        </div>
+
+        <div id="outsideRxTab" class="work-workspace">
+            <div class="no-print inline-search-grid">
+                <div style="position: relative;">
+                    <label style="color:var(--warning-amber); font-weight:800;">⚡ Smart Formulary Typing Desk:</label>
+                    <input type="text" id="outsideSearchInput" placeholder="Type letters of the drug here..." oninput="liveFilterFormulary(this, 'outside')" onkeydown="handleDrugSearchKeys(event, 'outside')">
+                    <div class="search-results-box" id="outsideDropdownResults"></div>
+                </div>
+                <div>
+                    <label>Duration / Period:</label>
+                    <input type="text" id="outsideDurationInput" placeholder="e.g., 7 days" value="7 days">
+                </div>
+                <div>
+                    <label>Fallback Selector:</label>
+                    <select id="outsideFormularySelector" onchange="appendDrugFromSelector('outside', this)">
+                        <option value="">-- Choose Stock --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="section-title" style="color: var(--warning-amber);">Rx Prescription (External Pharmacy Copy)</div>
+            <textarea id="outsideRxBox" style="height:280px; width:100%; font-size:15px; font-family:monospace;" placeholder="Write prescription instructions for outside pharmacies here..."></textarea>
+        </div>
+
+        <div id="medCertTab" class="work-workspace">
+            <div class="section-title" style="color: #8b5cf6;">Medical Leave Certificate Parameters</div>
+            <div class="no-print" style="background:#f5f3ff; padding:16px; border-radius:12px; margin-bottom:16px; display:grid; grid-template-columns:1fr 1fr; gap:14px; border:1px solid #ddd6fe;">
+                <div class="form-group">
+                    <label>Employee / Employer Registration No:</label>
+                    <input type="text" id="certEmpId" placeholder="e.g., EMP-9941" oninput="syncLiveOutputs()">
+                </div>
+                <div class="form-group">
+                    <label>Recommended Leave Count (Days):</label>
+                    <input type="text" id="certLeaveCount" placeholder="e.g., Three (03) days" oninput="syncLiveOutputs()">
+                </div>
+                <div class="form-group">
+                    <label>Leave Period From (DD/MM/YYYY):</label>
+                    <input type="text" id="certDateFrom" placeholder="e.g., 14/06/2026" oninput="syncLiveOutputs()">
+                </div>
+                <div class="form-group">
+                    <label>Leave Period To (DD/MM/YYYY):</label>
+                    <input type="text" id="certDateTo" placeholder="e.g., 16/06/2026" oninput="syncLiveOutputs()">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Diagnosed Illness / Nature of Disease Description:</label>
+                    <input type="text" id="certIllnessInput" placeholder="e.g., Acute Viral Fever" oninput="syncLiveOutputs()">
+                </div>
+            </div>
+
+            <div class="certificate-body-layout">
+                This is to certify that Employee / Employer Reg No: 
+                <span class="cert-fill-line" id="lblCertEmpNo" style="min-width:150px;">........................</span>, 
+                identified by name as <span class="cert-fill-line" id="lblCertName" style="min-width:250px;">................................................</span>, 
+                was suffering from <span class="cert-fill-line" id="lblCertIllness" style="min-width:100%; display:inline-block; margin-top:4px;">................................................................................</span> 
+                and was under my professional treatment and clinical care.
+                <br><br>
+                Therefore, I recommend medical leave for a duration of 
+                <span class="cert-fill-line" id="lblCertCount" style="min-width:120px; text-align:center;">........................</span> 
+                effective spanning from <span class="cert-fill-line" id="lblCertFrom" style="min-width:100px; text-align:center;">../../....</span> 
+                to <span class="cert-fill-line" id="lblCertTo" style="min-width:100px; text-align:center;">../../....</span> inclusive.
+            </div>
+        </div>
+
+        <div id="customPdfTab" class="work-workspace">
+            <div class="section-title">🖼️ Custom Graphic PDF Storage Module</div>
+            <div class="pdf-viewer-window no-print">
+                <p style="margin:0 0 12px 0; font-weight:600; color:var(--text-main);">Upload your template PDF certificate below:</p>
+                <input type="file" id="pdfFileInput" accept="application/pdf" onchange="loadCustomPdfFile(this)" style="max-width:300px;">
+            </div>
+            <iframe class="preview-iframe" id="pdfRenderFrame"></iframe>
+        </div>
+
+        <div id="pharmacistDeskTab" class="work-workspace">
+            <div class="section-title" style="color: var(--pharmacist-teal); margin-bottom: 5px;">💊 Active Pharmacy Dispensing Queue</div>
+            <div class="pharmacy-queue-section" id="activePharmacyQueueContainer"></div>
+
+            <div class="section-title" style="color: #64748b; margin-top: 30px; border-color: #cbd5e1;">📋 Dispatched Log Stream</div>
+            <div class="pharmacy-queue-section" id="deliveredPharmacyQueueContainer"></div>
+        </div>
+
+        <div class="doctor-signature-block" id="clinicalSignatureBlock">
+            <p class="dr-name">Dr. S.A.A. Shantha Kumara</p>
+            <p class="dr-credentials">MBBS (USJP)<br>SLMC Reg. No. 16442<br>Family Physician</p>
+        </div>
+
+        <div class="btn-panel no-print">
+            <button class="btn btn-success" id="saveAndTransmitButton" onclick="executeDatabaseSaveAndTransmit()">Save & Transmit to Pharmacy</button>
+            <button class="btn btn-primary" id="printButton" onclick="triggerCompiledPrintEngine()">Print Form (1/2 A4 Portrait Page)</button>
+            <button class="btn btn-warning" id="downloadCorrespondenceBtn" onclick="downloadCorrespondenceTextFile()">💾 Save Copy for Patient Correspondence</button>
+            <button class="btn btn-danger" id="clearDeskButton" onclick="clearWorkspace()" style="margin-left: auto;">Clear Desk Station</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const BACKUP_DRUG_LIST = [
+        { name: "Paracetamol 1g", defaultDosage: "tds" }, { name: "Celox 200mg", defaultDosage: "mane-after meals" },
+        { name: "Diclofenac Potassium 50mg", defaultDosage: "bd-after meals" }, { name: "Paracetamol 500mg", defaultDosage: "tds" },
+        { name: "Celox 100mg", defaultDosage: "mane-after meals" }, { name: "Lasix 20mg", defaultDosage: "mane" },
+        { name: "Deriphilline R 150mg", defaultDosage: "bd-after meals" }, { name: "Deriphilline R 150mg", defaultDosage: "nocte-after meals" },
+        { name: "Terbute 2.5mg", defaultDosage: "mane" }, { name: "Terbute 1.25mg", defaultDosage: "bd" },
+        { name: "Terbute 2.5mg", defaultDosage: "bd" }, { name: "Astifen 1mg", defaultDosage: "nocte-after meals" },
+        { name: "Theopin PR 125mg", defaultDosage: "mane" }, { name: "Omeprazole 20mg", defaultDosage: "nocte-before meals" },
+        { name: "Esomeprazole 20mg", defaultDosage: "nocte-before meals" }, { name: "Ranitidine 150mg", defaultDosage: "nocte-before meals" },
+        { name: "Domperidone 20mg", defaultDosage: "tds-before meals" }, { name: "Famotidine 20mg", defaultDosage: "nocte-before meals" },
+        { name: "Famotidine 40mg", defaultDosage: "nocte-before meals" }, { name: "Cetirizine 20mg", defaultDosage: "mane" },
+        { name: "Levocetirizine 5mg", defaultDosage: "mane" }, { name: "Desloratadine 5mg", defaultDosage: "mane" },
+        { name: "Mosapride 5mg", defaultDosage: "tds-before meals" }, { name: "Mefenamic acid 500mg", defaultDosage: "tds-after meals" },
+        { name: "Aceclofenac 1000mg", defaultDosage: "mane-after meals" }, { name: "Meloxicam 7.5mg", defaultDosage: "mane-after meals" },
+        { name: "Dexamethasone 0.5mg", defaultDosage: "tds-after meals" }, { name: "Dexamethasone 1mg", defaultDosage: "bd-after meals" },
+        { name: "Prednisolone 10mg", defaultDosage: "tds-after meals" }, { name: "Salbutamol 2mg", defaultDosage: "tds-after meals" },
+        { name: "Salbutamol 4mg", defaultDosage: "tds" }, { name: "Salbutamol 4mg", defaultDosage: "mane" },
+        { name: "Dulcolax 10mg", defaultDosage: "nocte" }, { name: "Stemetil 5mg", defaultDosage: "tds" },
+        { name: "Cinnarizine 25mg", defaultDosage: "bd" }, { name: "Atrest 0.25mg", defaultDosage: "nocte" },
+        { name: "Atrest 0.5mg", defaultDosage: "nocte-after meals" }, { name: "Phenergan 20mg", defaultDosage: "nocte" },
+        { name: "Piriton 4mg", defaultDosage: "nocte" }, { name: "Piriton 4mg", defaultDosage: "bd" },
+        { name: "Loratadine 10mg", defaultDosage: "mane" }, { name: "Metronidazole 200mg", defaultDosage: "tds-after meals" },
+        { name: "Tolnaftate Topical Lotion 20mg", defaultDosage: "mane/Nocte" }, { name: "Vit C 100mg", defaultDosage: "tds" },
+        { name: "Vit C 200mg", defaultDosage: "bd" }, { name: "Folic acid 1mg", defaultDosage: "daily" },
+        { name: "Astifen 0.5mg", defaultDosage: "nocte" }, { name: "Piriton 2mg", defaultDosage: "bd" },
+        { name: "Piriton 2mg", defaultDosage: "mane/noon" }, { name: "Sy Salbutamol 4ml", defaultDosage: "tds" },
+        { name: "Sy Salbutamol 5ml", defaultDosage: "tds" }, { name: "Sy Salbutamol 7.5ml", defaultDosage: "tds" },
+        { name: "Sy Piriton 2ml", defaultDosage: "bd-after meals" }, { name: "Sy Piriton 2.5ml", defaultDosage: "bd-after meals" },
+        { name: "Sy Piriton 3ml", defaultDosage: "bd-after meals" }, { name: "Sy Piriton 4ml", defaultDosage: "bd-after meals" },
+        { name: "Sy Piriton 5ml", defaultDosage: "bd-after meals" }, { name: "Sy Piriton 7.5ml", defaultDosage: "bd-after meals" },
+        { name: "Sy Cetirizine 2.5ml", defaultDosage: "bd" }, { name: "Sy Cetirizine 3ml", defaultDosage: "bd" },
+        { name: "Sy Cetirizine 4ml", defaultDosage: "bd" }, { name: "Sy Cetirizine 5ml", defaultDosage: "bd" },
+        { name: "Panadol 250mg", defaultDosage: "tds" }, { name: "ORS 1 Sachet", defaultDosage: "over 24 hours" },
+        { name: "Pantoprazole 20mg", defaultDosage: "nocte-before meals" }, { name: "Pantoprazole 40mg", defaultDosage: "nocte-before meals" },
+        { name: "Esomeprazole 40mg", defaultDosage: "nocte-before meals" }, { name: "Ciprofloxacin 500mg", defaultDosage: "bd-after meals" },
+        { name: "Ciprofloxacin 250mg", defaultDosage: "bd-after meals" }
+    ];
+
+    let CLINIC_DRUG_LIST = JSON.parse(localStorage.getItem('mmc_master_formulary')) || BACKUP_DRUG_LIST;
+
+    let masterPatientsDb = JSON.parse(localStorage.getItem('mmc_emr_patients')) || [];
+    let masterRevenueDb = JSON.parse(localStorage.getItem('mmc_emr_finance')) || [];
+    let masterPharmacyQueue = JSON.parse(localStorage.getItem('mmc_pharmacy_queue')) || [];
+    
+    let currentActiveTabId = 'inHouseRxTab';
+    let focusedDrugIndex = -1;
+    let filteredDrugsList = [];
+    let selectedReviewedStatus = ''; // Blank, wnl, or nwnl
+
+    window.onload = function() {
+        CLINIC_DRUG_LIST = JSON.parse(localStorage.getItem('mmc_master_formulary')) || BACKUP_DRUG_LIST;
+        
+        populateFormularyDropdowns();
+        refreshArchiveList();
+        calculateRevenueBalances();
+        renderPharmacyQueue();
+        document.getElementById('lblPrintDate').innerText = new Date().toLocaleDateString('en-GB');
+
+        setInterval(function() {
+            try {
+                let checkQueue = localStorage.getItem('mmc_pharmacy_queue');
+                let checkFinance = localStorage.getItem('mmc_emr_finance');
+                let checkPatients = localStorage.getItem('mmc_emr_patients');
+                
+                if (checkQueue && JSON.stringify(masterPharmacyQueue) !== checkQueue) {
+                    masterPharmacyQueue = JSON.parse(checkQueue) || [];
+                    renderPharmacyQueue();
+                }
+                if (checkFinance && JSON.stringify(masterRevenueDb) !== checkFinance) {
+                    masterRevenueDb = JSON.parse(checkFinance) || [];
+                    calculateRevenueBalances();
+                }
+                if (checkPatients && JSON.stringify(masterPatientsDb) !== checkPatients) {
+                    masterPatientsDb = JSON.parse(checkPatients) || [];
+                    refreshArchiveList();
+                }
+            } catch(e) { console.log("Offline tracker running cleanly."); }
+        }, 1000);
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'mmc_pharmacy_queue' || e.key === 'mmc_emr_finance' || e.key === 'mmc_emr_patients') {
+                masterPharmacyQueue = JSON.parse(localStorage.getItem('mmc_pharmacy_queue')) || [];
+                masterRevenueDb = JSON.parse(localStorage.getItem('mmc_emr_finance')) || [];
+                masterPatientsDb = JSON.parse(localStorage.getItem('mmc_emr_patients')) || [];
+                renderPharmacyQueue();
+                calculateRevenueBalances();
+                refreshArchiveList();
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target && !e.target.id.includes('SearchInput')) {
+                const ihBox = document.getElementById('inHouseDropdownResults');
+                const outBox = document.getElementById('outsideDropdownResults');
+                if (ihBox) ihBox.style.display = 'none';
+                if (outBox) outBox.style.display = 'none';
+            }
+        });
+    };
+
+    function switchDeskTab(tabId, element) {
+        currentActiveTabId = tabId;
+        document.querySelectorAll('.work-workspace').forEach(w => w.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        element.classList.add('active');
+
+        const sidebar = document.getElementById('sidebarSection');
+        const regForm = document.getElementById('registrationFormContainer');
+        const actionButtons = document.querySelector('.btn-panel');
+        const layoutGrid = document.querySelector('.dashboard-layout');
+
+        if (tabId === 'pharmacistDeskTab') {
+            sidebar.style.display = 'none';
+            regForm.style.display = 'none';
+            actionButtons.style.display = 'none';
+            layoutGrid.style.gridTemplateColumns = '1fr';
+            renderPharmacyQueue();
+        } else {
+            sidebar.style.display = 'block';
+            regForm.style.display = 'block';
+            actionButtons.style.display = 'flex';
+            layoutGrid.style.gridTemplateColumns = '330px 1fr';
+        }
+        
+        syncLiveOutputs();
+    }
+
+    function toggleRevenueDrawer(btn) {
+        btn.classList.toggle('active');
+        const content = document.getElementById('revenueDrawerBlock');
+        content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function setReviewedStatus(status) {
+        if (selectedReviewedStatus === status) {
+            selectedReviewedStatus = '';
+            document.getElementById('btnInvestWnl').classList.remove('selected');
+            document.getElementById('btnInvestNwnl').classList.remove('selected');
+        } else {
+            selectedReviewedStatus = status;
+            document.querySelectorAll('.invest-status-btn').forEach(btn => btn.classList.remove('selected'));
+            if (status === 'wnl') document.getElementById('btnInvestWnl').classList.add('selected');
+            if (status === 'nwnl') document.getElementById('btnInvestNwnl').classList.add('selected');
+        }
+    }
+
+    function calculateRevenueBalances() {
+        const todayStr = new Date().toISOString().split('T')[0]; 
+        const currentMonthStr = todayStr.substring(0, 7); 
+        
+        let dailyRunningSum = 0;
+        let monthlyRunningSum = 0;
+
+        masterRevenueDb.forEach(entry => {
+            const entryAmount = parseFloat(entry.amount) || 0;
+            const entryDate = entry.date || "";
+
+            if (entryDate === todayStr) dailyRunningSum += entryAmount;
+            if (entryDate.startsWith(currentMonthStr)) monthlyRunningSum += entryAmount;
+        });
+
+        const dDisplay = document.getElementById('dailyTotalDisplay');
+        const mDisplay = document.getElementById('monthlyTotalDisplay');
+        
+        if (dDisplay) dDisplay.innerText = `LKR ${dailyRunningSum.toFixed(2)}`;
+        if (mDisplay) mDisplay.innerText = `LKR ${monthlyRunningSum.toFixed(2)}`;
+    }
+
+    function executeDatabaseSaveAndTransmit() {
+        const name = document.getElementById('fieldPatientName').value.trim();
+        const contact = document.getElementById('fieldPatientContact').value.trim();
+        const allergies = document.getElementById('fieldPatientAllergies').value.trim();
+        const chronic = document.getElementById('fieldPatientChronic').value.trim();
+        const notes = document.getElementById('fieldClinicalNotes').value.trim();
+        const fee = parseFloat(document.getElementById('feeInput').value) || 0;
+        
+        // Split investigation tracking logic
+        const orderedText = document.getElementById('fieldOrderedToday').value.trim();
+        const reviewedText = document.getElementById('fieldReviewedToday').value.trim();
+
+        if (!name) {
+            alert("⚠️ Patient Registration Name is required.");
+            return;
+        }
+
+        const dateStamp = new Date().toLocaleDateString('en-GB'); 
+        const isoDateStamp = new Date().toISOString().split('T')[0]; 
+        const timeStamp = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        
+        const logSessionEntry = { 
+            date: dateStamp, 
+            notes: notes, 
+            rx: (currentActiveTabId === 'inHouseRxTab') ? document.getElementById('inHouseRxBox').value : document.getElementById('outsideRxBox').value, 
+            fee: fee,
+            orderedToday: orderedText,
+            reviewedToday: reviewedText,
+            reviewedStatus: reviewedText ? selectedReviewedStatus : ''
+        };
+        
+        let profileIdx = masterPatientsDb.findIndex(p => p.name.toLowerCase() === name.toLowerCase() && p.contact === contact);
+
+        if (profileIdx !== -1) {
+            masterPatientsDb[profileIdx].allergies = allergies;
+            masterPatientsDb[profileIdx].chronicDiseases = chronic;
+            masterPatientsDb[profileIdx].consultationHistory.push(logSessionEntry);
+        } else {
+            masterPatientsDb.push({
+                name: name, contact: contact, allergies: allergies, chronicDiseases: chronic, consultationHistory: [logSessionEntry]
+            });
+        }
+
+        masterRevenueDb.push({ 
+            id: 'tx_' + Date.now(),
+            date: isoDateStamp, 
+            time: timeStamp,
+            patientName: name, 
+            amount: fee 
+        });
+
+        localStorage.setItem('mmc_emr_patients', JSON.stringify(masterPatientsDb));
+        localStorage.setItem('mmc_emr_finance', JSON.stringify(masterRevenueDb));
+
+        const activeRxText = (currentActiveTabId === 'inHouseRxTab') ? document.getElementById('inHouseRxBox').value : document.getElementById('outsideRxBox').value;
+        if (activeRxText) {
+            masterPharmacyQueue.push({
+                id: 'rx_' + Date.now(),
+                name: name,
+                contact: contact,
+                rx: activeRxText,
+                date: isoDateStamp, 
+                time: timeStamp,
+                status: 'pending'
+            });
+            localStorage.setItem('mmc_pharmacy_queue', JSON.stringify(masterPharmacyQueue));
+        }
+
+        refreshArchiveList();
+        calculateRevenueBalances();
+        alert("✅ Entry written successfully. Data pushed to pharmacy queues.");
+    }
+
+    function loadCustomPdfFile(input) {
+        const file = input.files[0];
+        if (file) {
+            const fileUrl = URL.createObjectURL(file);
+            const frame = document.getElementById('pdfRenderFrame');
+            frame.src = fileUrl;
+            frame.style.display = 'block';
+        }
+    }
+
+    function toggleHistoryDropdown() {
+        const trigger = document.getElementById('historyCollapseBtn');
+        const content = document.getElementById('historyDropdownContent');
+        trigger.classList.toggle('active');
+        content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function populateFormularyDropdowns() {
+        const inHouseMenu = document.getElementById('inHouseFormularySelector');
+        const outsideMenu = document.getElementById('outsideFormularySelector');
+        
+        if (inHouseMenu && outsideMenu) {
+            inHouseMenu.innerHTML = '<option value="">-- Choose Stock --</option>';
+            outsideMenu.innerHTML = '<option value="">-- Choose Stock --</option>';
+            CLINIC_DRUG_LIST.forEach(item => {
+                const optString = JSON.stringify(item);
+                const opt1 = document.createElement('option'); opt1.value = optString; opt1.textContent = item.name;
+                inHouseMenu.appendChild(opt1);
+                const opt2 = document.createElement('option'); opt2.value = optString; opt2.textContent = item.name;
+                outsideMenu.appendChild(opt2);
+            });
+        }
+    }
+
+    function liveFilterFormulary(inputElement, prefixId) {
+        const query = inputElement.value.toLowerCase().trim();
+        const resultsBox = document.getElementById(`${prefixId}DropdownResults`);
+        resultsBox.innerHTML = '';
+        focusedDrugIndex = -1;
+        filteredDrugsList = [];
+
+        if (!query) {
+            resultsBox.style.display = 'none';
+            return;
+        }
+
+        filteredDrugsList = CLINIC_DRUG_LIST.filter(drug => drug.name.toLowerCase().includes(query));
+
+        if (filteredDrugsList.length === 0) {
+            resultsBox.innerHTML = '<div style="padding:8px 12px; font-size:12px; color:var(--text-muted);">No matching formula found.</div>';
+            resultsBox.style.display = 'block';
+            return;
+        }
+
+        filteredDrugsList.forEach((drug, index) => {
+            const row = document.createElement('div');
+            row.className = 'search-drug-row';
+            row.id = `${prefixId}-drug-row-${index}`;
+            row.textContent = `${drug.name} - Regimen: [${drug.defaultDosage}]`;
+            row.onclick = function() {
+                injectSelectedDrugData(drug, prefixId);
+            };
+            resultsBox.appendChild(row);
+        });
+        resultsBox.style.display = 'block';
+    }
+
+    function handleDrugSearchKeys(event, prefixId) {
+        const resultsBox = document.getElementById(`${prefixId}DropdownResults`);
+        const rows = resultsBox.getElementsByClassName('search-drug-row');
+        
+        if (resultsBox.style.display === 'none' || rows.length === 0) return;
+
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (focusedDrugIndex < rows.length - 1) {
+                focusedDrugIndex++;
+                updateInlineRowFocus(rows, prefixId);
+            }
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (focusedDrugIndex > 0) {
+                focusedDrugIndex--;
+                updateInlineRowFocus(rows, prefixId);
+            }
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (focusedDrugIndex >= 0 && filteredDrugsList[focusedDrugIndex]) {
+                injectSelectedDrugData(filteredDrugsList[focusedDrugIndex], prefixId);
+            } else if (filteredDrugsList.length > 0) {
+                injectSelectedDrugData(filteredDrugsList[0], prefixId);
+            }
+        }
+    }
+
+    function updateInlineRowFocus(rows, prefixId) {
+        Array.from(rows).forEach(r => r.classList.remove('selected'));
+        if (focusedDrugIndex >= 0) {
+            const activeRow = document.getElementById(`${prefixId}-drug-row-${focusedDrugIndex}`);
+            if (activeRow) {
+                activeRow.classList.add('selected');
+                activeRow.scrollIntoView({ block: 'nearest' });
+            }
+        }
+    }
+
+    function injectSelectedDrugData(drugObj, prefixId) {
+        const targetField = document.getElementById(`${prefixId}RxBox`);
+        const durationValue = document.getElementById(`${prefixId}DurationInput`).value.trim();
+        let durationSuffix = durationValue ? ` x ${durationValue}` : "";
+
+        targetField.value += `${drugObj.name} \n   Dosage: ${drugObj.defaultDosage}${durationSuffix}\n\n`;
+        
+        const searchInput = document.getElementById(`${prefixId}SearchInput`);
+        searchInput.value = '';
+        document.getElementById(`${prefixId}DropdownResults`).style.display = 'none';
+        searchInput.focus();
+    }
+
+    function appendDrugFromSelector(prefixId, selectorElement) {
+        if (!selectorElement.value) return;
+        const targetField = document.getElementById(`${prefixId}RxBox`);
+        const drugObj = JSON.parse(selectorElement.value);
+        const durationValue = document.getElementById(`${prefixId}DurationInput`).value.trim();
+        let durationSuffix = durationValue ? ` x ${durationValue}` : "";
+
+        targetField.value += `${drugObj.name} \n   Dosage: ${drugObj.defaultDosage}${durationSuffix}\n\n`;
+        selectorElement.selectedIndex = 0;
+    }
+
+    function syncLiveOutputs() {
+        const name = document.getElementById('fieldPatientName').value.trim();
+        const contact = document.getElementById('fieldPatientContact').value.trim();
+        const allergies = document.getElementById('fieldPatientAllergies').value.trim();
+        const chronic = document.getElementById('fieldPatientChronic').value.trim();
+
+        document.getElementById('lblPrintName').innerText = name || "......................................................";
+        document.getElementById('lblPrintContact').innerText = contact || "......................................................";
+        document.getElementById('lblPrintChronic').innerText = chronic || "None Declared";
+        
+        const allergyLabel = document.getElementById('lblPrintAllergies');
+        if (allergies && allergies.toLowerCase() !== 'none') {
+            allergyLabel.innerText = `⚠️ RED FLAG: ALLERGIES [ ${allergies.toUpperCase()} ]`;
+        } else {
+            allergyLabel.innerText = "";
+        }
+
+        const certEmp = document.getElementById('lblCertEmpNo');
+        const certName = document.getElementById('lblCertName');
+        const certIll = document.getElementById('lblCertIllness');
+        const certCnt = document.getElementById('lblCertCount');
+        const certFrm = document.getElementById('lblCertFrom');
+        const certTo = document.getElementById('lblCertTo');
+
+        if(certEmp) certEmp.innerText = document.getElementById('certEmpId').value.trim() || "........................";
+        if(certName) certName.innerText = name || "................................................";
+        if(certIll) certIll.innerText = document.getElementById('certIllnessInput').value.trim() || "................................................................................";
+        if(certCnt) certCnt.innerText = document.getElementById('certLeaveCount').value.trim() || "........................";
+        if(certFrm) certFrm.innerText = document.getElementById('certDateFrom').value.trim() || "../../....";
+        if(certTo) certTo.innerText = document.getElementById('certDateTo').value.trim() || "../../....";
+    }
+
+    function renderPharmacyQueue() {
+        const activeContainer = document.getElementById('activePharmacyQueueContainer');
+        const deliveredContainer = document.getElementById('deliveredPharmacyQueueContainer');
+
+        if (!activeContainer || !deliveredContainer) return;
+
+        activeContainer.innerHTML = '';
+        deliveredContainer.innerHTML = '';
+
+        let activeCount = 0;
+        let deliveredCount = 0;
+
+        const todayMs = new Date();
+        todayMs.setHours(0,0,0,0);
+        const yesterdayMs = new Date(todayMs);
+        yesterdayMs.setDate(yesterdayMs.getDate() - 1);
+
+        masterPharmacyQueue.forEach(item => {
+            const card = document.createElement('div');
+            if (item.status === 'pending') {
+                activeCount++;
+                card.className = 'pharmacy-terminal-card';
+                card.innerHTML = `
+                    <div class="pharm-patient-banner">
+                        <span>👤 Patient: <strong>${item.name}</strong> <small>(📞 ${item.contact || 'N/A'})</small></span>
+                        <span class="pharm-timestamp">🕒 Sent: ${item.time || 'Today'}</span>
+                    </div>
+                    <div class="pharm-rx-display">${item.rx}</div>
+                    <button class="btn btn-teal" style="margin-top:12px; font-weight:bold;" onclick="changePharmacyItemStatus('${item.id}', 'delivered')">✔️ Mark as Dispensed</button>
+                `;
+                activeContainer.appendChild(card);
+            } else {
+                deliveredCount++;
+                card.className = 'pharmacy-terminal-card delivered';
+
+                let itemDate = item.date ? new Date(item.date) : new Date();
+                itemDate.setHours(0,0,0,0);
+                
+                let showRollbackButton = (itemDate.getTime() >= yesterdayMs.getTime());
+
+                let controlMarkup = showRollbackButton ? 
+                    `<button class="btn" style="margin-top:12px; background: #64748b; color:white; font-weight:bold;" onclick="changePharmacyItemStatus('${item.id}', 'pending')">🔄 Rollback Counter</button>` :
+                    `<div style="margin-top:12px; font-size:11px; color:var(--text-muted); font-weight:700; font-style:italic;">🔒 Verified Archive Entry (Rollback Locked)</div>`;
+
+                card.innerHTML = `
+                    <div class="pharm-patient-banner" style="color: var(--text-muted);">
+                        <span>👤 Patient: <strong>${item.name}</strong> <span style="font-size:11px; color:#64748b; font-weight:700;">[Archived Log]</span></span>
+                        <span class="pharm-timestamp">🕒 ${item.date || 'Past'} @ ${item.time || 'Visit'}</span>
+                    </div>
+                    <div class="pharm-rx-display" style="background: #f1f5f9; color: var(--text-muted);">${item.rx}</div>
+                    ${controlMarkup}
+                `;
+                deliveredContainer.appendChild(card);
+            }
+        });
+
+        if (activeCount === 0) {
+            activeContainer.innerHTML = '<div style="background:#fff; border:1px dashed var(--border-slate); padding:20px; border-radius:8px; text-align:center; color:var(--text-muted); font-size:13px;">Pharmacy queue empty.</div>';
+        }
+        if (deliveredCount === 0) {
+            deliveredContainer.innerHTML = '<div style="padding:10px; text-align:center; color:var(--text-muted); font-size:11px;">No logs dispatched.</div>';
+        }
+    }
+
+    function changePharmacyItemStatus(itemId, targetStatus) {
+        const idx = masterPharmacyQueue.findIndex(item => String(item.id) === String(itemId));
+        if (idx !== -1) {
+            masterPharmacyQueue[idx].status = targetStatus;
+            localStorage.setItem('mmc_pharmacy_queue', JSON.stringify(masterPharmacyQueue));
+            renderPharmacyQueue();
+        }
+    }
+
+    function purgePatientProfile(event, indexToPurge) {
+        event.stopPropagation();
+        const targetPatient = masterPatientsDb[indexToPurge];
+        if (!targetPatient) return;
+
+        if (confirm(`⚠️ Completely delete "${targetPatient.name}" profile from local archive history?`)) {
+            masterPatientsDb.splice(indexToPurge, 1);
+            localStorage.setItem('mmc_emr_patients', JSON.stringify(masterPatientsDb));
+            refreshArchiveList();
+            clearWorkspace();
+        }
+    }
+
+    function refreshArchiveList() {
+        const f = document.getElementById('archiveFeed'); 
+        if (!f) return;
+        f.innerHTML = '';
+        
+        if (masterPatientsDb.length === 0) {
+            f.innerHTML = '<div style="padding:12px; font-size:11px; color:#475569;">No clinical records found.</div>'; return;
+        }
+        
+        masterPatientsDb.forEach((p, idx) => {
+            const d = document.createElement('div'); d.className = 'history-card';
+            d.innerHTML = `
+                <div style="flex-grow: 1;">
+                    <span class="h-name">${p.name}</span><br>
+                    <small style="color:#475569;">📞 ${p.contact || 'No Contact'}</small>
+                </div>
+                <button type="button" class="history-delete-btn" onclick="purgePatientProfile(event, ${idx})">🗑️ Delete</button>
+            `;
+            
+            d.onclick = function() {
+                const actualProfile = masterPatientsDb[idx];
+                if (!actualProfile) return;
+
+                document.getElementById('fieldPatientName').value = actualProfile.name;
+                document.getElementById('fieldPatientContact').value = actualProfile.contact;
+                document.getElementById('fieldPatientAllergies').value = actualProfile.allergies || '';
+                document.getElementById('fieldPatientChronic').value = actualProfile.chronicDiseases || '';
+                
+                document.getElementById('fieldClinicalNotes').value = '';
+                document.getElementById('fieldOrderedToday').value = '';
+                document.getElementById('fieldReviewedToday').value = '';
+                selectedReviewedStatus = '';
+                document.getElementById('btnInvestWnl').classList.remove('selected');
+                document.getElementById('btnInvestNwnl').classList.remove('selected');
+                document.getElementById('inHouseRxBox').value = '';
+                document.getElementById('outsideRxBox').value = '';
+
+                const timelineBlock = document.getElementById('pastEncounterTimeline');
+                const targetContainer = document.getElementById('timelineCardInsertTarget');
+                const collapseBtn = document.getElementById('historyCollapseBtn');
+                const dropdownContent = document.getElementById('historyDropdownContent');
+                
+                targetContainer.innerHTML = '';
+                collapseBtn.classList.remove('active');
+                dropdownContent.style.display = 'none';
+
+                if (actualProfile.consultationHistory && actualProfile.consultationHistory.length > 0) {
+                    timelineBlock.style.display = 'block';
+                    const pastRecords = actualProfile.consultationHistory.slice(-2).reverse();
+                    pastRecords.forEach((entry, i) => {
+                        const recDiv = document.createElement('div');
+                        recDiv.style.cssText = "margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #fde68a; font-size: 13px;";
+                        if (i === pastRecords.length - 1) recDiv.style.borderBottom = "none";
+                        
+                        let investMarkup = '';
+                        
+                        // Adapt to read older version values if profile has them, otherwise use the new layout logic safely
+                        let oldStyleInvestText = entry.investigations || '';
+                        let oldStyleInvestStatus = entry.investStatus || '';
+                        
+                        let orderedLine = entry.orderedToday || '';
+                        let reviewedLine = entry.reviewedToday || '';
+                        let revStatus = entry.reviewedStatus || '';
+
+                        if (oldStyleInvestText) {
+                            let oldLabel = oldStyleInvestStatus === 'wnl' ? 'WNL' : (oldStyleInvestStatus === 'nwnl' ? 'Not Within Normal Limits' : 'Ordered/Pending');
+                            let oldClass = oldStyleInvestStatus === 'wnl' ? 'wnl' : (oldStyleInvestStatus === 'nwnl' ? 'nwnl' : 'ordered');
+                            investMarkup += `<div style="margin-top:6px;"><strong>Labs:</strong> ${oldStyleInvestText} <span class="badge-invest ${oldClass}">${oldLabel}</span></div>`;
+                        }
+
+                        if (orderedLine) {
+                            investMarkup += `<div style="margin-top:6px;"><strong>🧪 Investigations Ordered:</strong> ${orderedLine} <span class="badge-invest ordered">Ordered / Pending</span></div>`;
+                        }
+
+                        if (reviewedLine) {
+                            let statusClass = revStatus === 'wnl' ? 'wnl' : (revStatus === 'nwnl' ? 'nwnl' : 'ordered');
+                            let statusLabel = revStatus === 'wnl' ? 'Within Normal Limits (WNL)' : (revStatus === 'nwnl' ? 'Not Within Normal Limits (NWNL)' : 'Reviewed');
+                            investMarkup += `<div style="margin-top:4px;"><strong>📋 Results Reviewed:</strong> ${reviewedLine} <span class="badge-invest ${statusClass}">${statusLabel}</span></div>`;
+                        }
+
+                        recDiv.innerHTML = `
+                            <div style="margin-bottom:4px;"><span style="background: #f59e0b; color: white; font-weight: bold; font-size: 10px; padding: 2px 6px; border-radius: 6px;">Visit: ${entry.date}</span></div>
+                            <div style="color:#1e293b; margin-top:2px;"><strong>Notes:</strong> ${entry.notes || 'None'}</div>
+                            ${investMarkup}
+                            <div style="color:#475569; font-family:monospace; background:#fff; padding:8px; border-radius:6px; margin-top:6px; font-size:12px; border:1px solid #cbd5e1;">${entry.rx || 'No medicine mapped.'}</div>
+                        `;
+                        targetContainer.appendChild(recDiv);
+                    });
+                } else {
+                    timelineBlock.style.display = 'none';
+                }
+
+                syncLiveOutputs();
+            };
+            f.appendChild(d);
+        });
+    }
+
+    function searchPatientArchive() {
+        const q = document.getElementById('archiveSearch').value.toLowerCase().trim();
+        Array.from(document.getElementsByClassName('history-card')).forEach(c => {
+            c.style.display = c.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
+        });
+    }
+
+    function downloadCorrespondenceTextFile() {
+        const name = document.getElementById('fieldPatientName').value.trim() || "......................................................";
+        const contact = document.getElementById('fieldPatientContact').value.trim() || "......................................................";
+        const allergies = document.getElementById('fieldPatientAllergies').value.trim();
+        const chronic = document.getElementById('fieldPatientChronic').value.trim() || "None Declared";
+        const dateStr = new Date().toLocaleDateString('en-GB');
+        
+        let allergyLine = (allergies && allergies.toLowerCase() !== 'none') ? `⚠️ RED FLAG: ALLERGIES [ ${allergies.toUpperCase()} ]` : "";
+        let outputStr = "";
+        
+        if (!document.getElementById('toggleLetterheadVisibility').checked) {
+            outputStr += `========================================================================\n`;
+            outputStr += `                       MAKANDANA MEDICAL CENTER                         \n`;
+            outputStr += `              19/1/C Moreeda Rd, Makandana, Piliyandala                 \n`;
+            outputStr += `========================================================================\n\n`;
+        }
+
+        outputStr += `Patient Name : ${name.padEnd(40, ' ')} Date : ${dateStr}\n`;
+        outputStr += `Contact No   : ${contact.padEnd(40, ' ')} ${allergyLine}\n`;
+        outputStr += `Chronic Recs : ${chronic}\n`;
+        outputStr += `------------------------------------------------------------------------\n\n`;
+
+        if (currentActiveTabId === 'inHouseRxTab') {
+            outputStr += `TREATMENT PLAN & IN-HOUSE DISPENSING:\n`;
+            outputStr += document.getElementById('inHouseRxBox').value.trim() || "No medications charted.";
+        } else if (currentActiveTabId === 'outsideRxTab') {
+            outputStr += `Rx PRESCRIPTION (EXTERNAL PHARMACY COPY):\n`;
+            outputStr += document.getElementById('outsideRxBox').value.trim() || "No external prescription charted.";
+        } else if (currentActiveTabId === 'medCertTab') {
+            outputStr += `MEDICAL LEAVE CERTIFICATE\n`;
+            outputStr += `This is to certify that Employee Reg No: ${document.getElementById('certEmpId').value.trim() || "..."},\n`;
+            outputStr += `identified by name as ${name},\n`;
+            outputStr += `was suffering from ${document.getElementById('certIllnessInput').value.trim() || "..."}\n`;
+            outputStr += `Leave Recommended: ${document.getElementById('certLeaveCount').value.trim() || "..."} days from ${document.getElementById('certDateFrom').value.trim() || "..."} to ${document.getElementById('certDateTo').value.trim() || "..."}.\n`;
+        }
+
+        outputStr += `\n\n----------------------------------------\nDr. S.A.A. Shantha Kumara\nMBBS (USJP) | SLMC 16442\nFamily Physician\n`;
+
+        const blob = new Blob([outputStr], { type: "text/plain;charset=utf-8" });
+        const dummyAnchor = document.createElement("a");
+        dummyAnchor.href = URL.createObjectURL(blob);
+        dummyAnchor.download = `${name.replace(/[^a-z0-9]/gi, '_')}_EMR_Record.txt`;
+        document.body.appendChild(dummyAnchor);
+        dummyAnchor.click();
+        document.body.removeChild(dummyAnchor);
+    }
+
+    function triggerCompiledPrintEngine() {
+        if (currentActiveTabId === 'customPdfTab') {
+            const frame = document.getElementById('pdfRenderFrame');
+            if (frame && frame.src) { frame.contentWindow.focus(); frame.contentWindow.print(); }
+            else alert("⚠️ Please upload a template PDF first.");
+            return;
+        }
+        syncLiveOutputs();
+        const mainHeader = document.getElementById('emrClinicHeader');
+        if (mainHeader) {
+            if (document.getElementById('toggleLetterheadVisibility').checked) mainHeader.classList.add('hide-header-on-print');
+            else mainHeader.classList.remove('hide-header-on-print');
+        }
+        window.print();
+    }
+
+    function clearWorkspace() {
+        document.getElementById('fieldPatientName').value = '';
+        document.getElementById('fieldPatientContact').value = '';
+        document.getElementById('fieldPatientAllergies').value = '';
+        document.getElementById('fieldPatientChronic').value = '';
+        document.getElementById('fieldClinicalNotes').value = '';
+        document.getElementById('fieldOrderedToday').value = '';
+        document.getElementById('fieldReviewedToday').value = '';
+        selectedReviewedStatus = '';
+        document.getElementById('btnInvestWnl').classList.remove('selected');
+        document.getElementById('btnInvestNwnl').classList.remove('selected');
+        document.getElementById('inHouseRxBox').value = '';
+        document.getElementById('outsideRxBox').value = '';
+        
+        ['certEmpId', 'certLeaveCount', 'certDateFrom', 'certDateTo', 'certIllnessInput'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.value = '';
+        });
+        
+        document.getElementById('feeInput').value = '0';
+        document.getElementById('pastEncounterTimeline').style.display = 'none';
+        syncLiveOutputs();
+    }
+</script>
+</body>
+</html>
